@@ -1,0 +1,9 @@
+IRMÃOS OVOS | RECUPERAR ACESSO PELO WINDOWS
+
+1. Extraia o ZIP completo. Abra ABRIR.cmd na pasta extraída. Mantenha a janela aberta durante a recuperação. O servidor só atende o próprio computador, na porta 3000. O navegador deve mostrar http://localhost:3000/.
+2. Escolha Esqueci minha senha. Digite o e-mail já autorizado para a loja e clique uma vez em Enviar link de recuperação.
+3. Abra o e-mail no MESMO COMPUTADOR. Procure também no spam. Use o link Reset password mais recente. Não envie esse link para ninguém. Se o link abrir outro dispositivo, solicite outro pelo computador.
+4. Digite a nova senha da loja duas vezes, salve e volte para entrar. Use essa mesma senha no APK ADM. Não precisa criar outra conta nem executar SQL.
+5. Ao terminar, saia do painel e feche a janela do iniciador. Se houver aviso de porta ocupada, não abra o link do e-mail antes de resolver o conflito e reiniciar o painel.
+
+Esta versão também pode ser publicada enviando public, netlify.toml e README.md ao GitHub. Para usar recuperação pela internet, cadastre a URL HTTPS do painel em Redirect URLs no Supabase antes de solicitar o link. Não é preciso configurar SMTP próprio para usar o modelo padrão com link, mas o serviço de envio pode aplicar limites.

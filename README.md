@@ -36,8 +36,16 @@ Quem já tem acesso no ADM entra com o mesmo e-mail e senha da loja. Para criar 
 
 O arquivo public/assets/config.js contém apenas a referência e a chave publicável da loja. A autorização depende das políticas do Supabase. Não adicione arquivos de assinatura Android, senhas, chaves secretas ou tokens privados ao GitHub. Mantenha este repositório separado do projeto completo. Nenhuma alteração de banco é necessária para publicar a página.
 
-Em caso de erro 404, confira se public/index.html está diretamente abaixo da raiz do repositório e se o Netlify recebeu a pasta public. Para testar localmente, execute python -m http.server 8080 --directory public na raiz e abra http://localhost:8080. A página depende de internet para autenticação e dados.
+Em caso de erro 404, confira se public/index.html está diretamente abaixo da raiz do repositório e se o Netlify recebeu a pasta public. Para testar localmente, execute python -m http.server 3000 --directory public na raiz e abra http://localhost:3000. A página depende de internet para autenticação e dados.
 
 Documentação de referência
 - https://docs.netlify.com/start/quickstarts/deploy-from-repository/
 - https://supabase.com/docs/guides/auth/redirect-urls
+
+
+## Google e GitHub
+Os botões consultam os provedores ativos antes de iniciar a conexão. O lojista deve configurar uma aplicação OAuth própria no provedor escolhido e salvar as credenciais apenas na área de autenticação do Supabase. O retorno do provedor é https://caxfixzfqpuljymfimny.supabase.co/auth/v1/callback . Para o ADM Android, autorize irmaosadm://login no Supabase. No computador, use o endereço local configurado ou adicione o endereço HTTPS publicado na lista de retornos. Use a conta com o mesmo e-mail verificado do titular. Os outros usuários não ganham permissão de administrador.
+
+Documentação
+- https://supabase.com/docs/guides/auth/social-login/auth-google
+- https://supabase.com/docs/guides/auth/social-login/auth-github

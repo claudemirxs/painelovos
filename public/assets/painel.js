@@ -91,7 +91,7 @@ async function query(q) {
   if (error) {
     fail(
       error.message === "Invalid login credentials"
-        ? "Confira o e-mail e a senha da loja."
+        ? "E-mail ou senha da loja inválidos. Se já tem cadastro, use Esqueci minha senha."
         : error.message,
     );
   }
@@ -477,13 +477,38 @@ function dashboard() {
 function render() {
   if (!user || !adm) {
     $("app").innerHTML =
-      `<div class="login"><section><div class="logo"><img src="${images["1002437692.webp"]}" alt="Irmãos Ovos"></div><article><small>IRMÃOS OVOS • ADMINISTRAÇÃO</small><h1>Painel da loja</h1>${user ? "<p>Esta conta não tem acesso administrativo.</p>" + btn("Sair", "logout") : `<p>Entre com o e-mail do lojista e a senha da loja.</p>${input("email", "E-mail", "", "email") + input("pass", "Senha da loja", "", "password") + btn("Entrar no painel", "login") + btn("Primeiro acesso", "register", "alt")}<details><summary>Como criar a senha</summary>Use o e-mail autorizado, escolha uma senha nova e clique em Primeiro acesso. Confirme o link no e-mail e volte para entrar.</details>`}</article></section></div>`;
+      `<div class="login"><section><div class="logo"><img src="${images["1002437692.webp"]}" alt="Irmãos Ovos"></div><article><small>IRMÃOS OVOS • ADMINISTRAÇÃO</small><h1>Painel da loja</h1>${user ? "<p>Esta conta não tem acesso administrativo.</p>" + btn("Sair", "logout") : `<p>Entre com o e-mail do lojista e a senha da loja.</p>${input("email", "E-mail", "", "email") + input("pass", "Senha da loja", "", "password") + btn("Entrar no painel", "login") + btn("Entrar com Google","google","alt")+btn("Entrar com GitHub","github","alt")+btn("Esqueci minha senha", "recover", "alt") + btn("Primeiro acesso", "register", "alt")}<details><summary>Como criar a senha</summary>Use o e-mail autorizado, escolha uma senha nova e clique em Primeiro acesso. Confirme o link no e-mail e volte para entrar.</details>`}</article></section></div>`;
     return;
   }
   $("app").innerHTML =
     `<aside><div class="brand"><img src="${images["1002437692.webp"]}">Irmãos Ovos</div>${[0, 4, 1, 2, 3].map((n) => btn(icon(["home", "bag", "truck", "user", "receipt"][n]) + titles[n], "go:" + n, page === n ? "on" : "")).join("")}<div class="grow"></div><small>${esc(user.email)}</small>${btn(icon("logout") + "Sair", "logout", "")}</aside><main><div class="top"><h1>${selected ? "Pedido #" + selected.slice(0, 8) : titles[page]}</h1><div class="row"><span id="sync" class="tag ${online ? "ok" : "bad"}">${online ? "Atualizado às " + last : "Sem conexão • dados anteriores"}</span>${btn(icon("refresh", 18) + "Atualizar", "refresh", "")}</div></div>${page === 0 || page === 4 ? dashboard() : page === 1 ? '<div class="cols">' + inventory() + "</div>" : '<div class="stack">' + (page === 2 ? delivery() : account()) + "</div>"}</main>`;
 }
-run(refresh);
+
+async function social(provider){
+ if(!['google','github'].includes(provider))return
+ const response=await fetch(url+'/auth/v1/settings',{headers:{apikey:key}})
+ if(!response.ok)fail('Não foi possível consultar o login. Confira a conexão.')
+ const config=await response.json()
+ if(!config.external?.[provider])fail((provider==='google'?'Google':'GitHub')+' ainda não foi ativado no Supabase da loja. Entre com e-mail e senha.')
+ const {url:target}=await query(db.auth.signInWithOAuth({provider, options:{redirectTo:location.origin+"/",skipBrowserRedirect:true}}))
+ if(new URL(target).origin!==url)fail('Endereço de login inesperado.')
+ location.assign(target)
+}
+
+async function startLogin(){
+ const params=new URLSearchParams(location.search)
+ const code=params.get('code')
+ if(code||params.has('error')){
+ history.replaceState(null,'',location.pathname)
+ if(code){
+ const {error}=await db.auth.exchangeCodeForSession(code)
+ if(error)toast('Não foi possível concluir a autenticação. Tente novamente na mesma aba.')
+ }else toast('A conexão com o provedor não foi concluída.')
+ }
+ await refresh()
+}
+if(resetting)recoverScreen();else run(startLogin);
+
 setInterval(async () => {
   if (!adm || busy || document.hidden || ![0, 4].includes(page)) return;
   try {
@@ -515,6 +540,7 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   const [action, id] = b.dataset.action.split(":");
   run(async () => {
+    if(action==="google"||action==="github")return social(action);if (action === "recover")return recoverScreen();
     if (action === "login" || action === "register")
       return sign(action === "register");
     if (action === "logout") return logout();
